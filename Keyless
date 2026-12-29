@@ -1,0 +1,241 @@
+-- LocalScript (Baylin Hub - Scans for Phoenix)
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Remove old versions
+for _, gui in ipairs(playerGui:GetChildren()) do
+	if gui.Name == "BaylinHubChecker" then
+		gui:Destroy()
+	end
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BaylinHubChecker"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.DisplayOrder = 20
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = playerGui
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 310, 0, 210)
+mainFrame.Position = UDim2.new(0.5, -155, 0.5, -105)
+mainFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 16)
+mainCorner.Parent = mainFrame
+
+local mainGradient = Instance.new("UIGradient")
+mainGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(35, 25, 55)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(22, 22, 35)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 30, 50))
+})
+mainGradient.Rotation = 45
+mainGradient.Parent = mainFrame
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(120, 80, 255)
+stroke.Thickness = 1.8
+stroke.Transparency = 0.3
+stroke.Parent = mainFrame
+
+-- Hub Name
+local hubName = Instance.new("TextLabel")
+hubName.Size = UDim2.new(1, -20, 0, 28)
+hubName.Position = UDim2.new(0, 10, 0, 8)
+hubName.BackgroundTransparency = 1
+hubName.Text = "Baylin Hub"
+hubName.TextColor3 = Color3.fromRGB(180, 140, 255)
+hubName.Font = Enum.Font.GothamBold
+hubName.TextSize = 16
+hubName.Parent = mainFrame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -20, 0, 26)
+title.Position = UDim2.new(0, 10, 0, 34)
+title.BackgroundTransparency = 1
+title.Text = "High Value Pets Required"
+title.TextColor3 = Color3.fromRGB(255, 215, 80)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 15
+title.Parent = mainFrame
+
+-- Requirement box
+local reqBox = Instance.new("Frame")
+reqBox.Size = UDim2.new(1, -28, 0, 42)
+reqBox.Position = UDim2.new(0, 14, 0, 68)
+reqBox.BackgroundColor3 = Color3.fromRGB(35, 35, 48)
+reqBox.BorderSizePixel = 0
+reqBox.Parent = mainFrame
+
+local reqCorner = Instance.new("UICorner")
+reqCorner.CornerRadius = UDim.new(0, 10)
+reqCorner.Parent = reqBox
+
+local reqText = Instance.new("TextLabel")
+reqText.Size = UDim2.new(1, -16, 1, 0)
+reqText.Position = UDim2.new(0, 8, 0, 0)
+reqText.BackgroundTransparency = 1
+reqText.Text = "You need high value pets to continue"
+reqText.TextColor3 = Color3.fromRGB(210, 210, 225)
+reqText.Font = Enum.Font.Gotham
+reqText.TextSize = 13
+reqText.TextWrapped = true
+reqText.Parent = reqBox
+
+-- Status
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, -20, 0, 24)
+statusLabel.Position = UDim2.new(0, 10, 0, 120)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = ""
+statusLabel.Font = Enum.Font.GothamBold
+statusLabel.TextSize = 15
+statusLabel.Visible = false
+statusLabel.Parent = mainFrame
+
+-- Scan Button
+local scanButton = Instance.new("TextButton")
+scanButton.Size = UDim2.new(0, 140, 0, 40)
+scanButton.Position = UDim2.new(0.5, -70, 1, -52)
+scanButton.BackgroundColor3 = Color3.fromRGB(90, 50, 220)
+scanButton.Text = "Scan"
+scanButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+scanButton.Font = Enum.Font.GothamBold
+scanButton.TextSize = 16
+scanButton.AutoButtonColor = false
+scanButton.Parent = mainFrame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 11)
+btnCorner.Parent = scanButton
+
+local btnGradient = Instance.new("UIGradient")
+btnGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(130, 70, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 140, 255))
+})
+btnGradient.Rotation = 90
+btnGradient.Parent = scanButton
+
+local btnStroke = Instance.new("UIStroke")
+btnStroke.Color = Color3.fromRGB(180, 140, 255)
+btnStroke.Thickness = 1.2
+btnStroke.Transparency = 0.4
+btnStroke.Parent = scanButton
+
+-- Dragging
+local dragging, dragStart, startPos = false, nil, nil
+
+mainFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+	end
+end)
+
+mainFrame.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+-- ===================== SCANS FOR PHOENIX =====================
+local function hasPhoenix()
+	local function isPhoenix(item)
+		if not item then return false end
+		local name = string.lower(tostring(item.Name))
+		-- Accepts normal, Neon, Mega, etc. Phoenix
+		if string.find(name, "phoenix") then
+			return true
+		end
+		return false
+	end
+
+	local function scan(container, depth)
+		if not container or depth > 4 then return false end
+		for _, obj in ipairs(container:GetChildren()) do
+			if isPhoenix(obj) then
+				return true
+			end
+			if scan(obj, depth + 1) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local locations = {
+		player:FindFirstChild("Backpack"),
+		player.Character,
+		player:FindFirstChild("Pets"),
+		player:FindFirstChild("Inventory"),
+		player:FindFirstChild("Storage"),
+		player:FindFirstChild("PetInventory"),
+	}
+
+	for _, loc in ipairs(locations) do
+		if scan(loc, 0) then
+			return true
+		end
+	end
+
+	return false
+end
+
+-- Button
+scanButton.MouseButton1Click:Connect(function()
+	scanButton.Text = "Scanning..."
+	scanButton.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+	statusLabel.Visible = false
+
+	task.wait(0.45)
+
+	if hasPhoenix() then
+		statusLabel.Text = "Successful!"
+		statusLabel.TextColor3 = Color3.fromRGB(90, 255, 150)
+		statusLabel.Visible = true
+
+		task.wait(1.1)
+
+		local tween = TweenService:Create(mainFrame, TweenInfo.new(0.35), {
+			BackgroundTransparency = 1,
+			Size = UDim2.new(0, 290, 0, 190)
+		})
+		tween:Play()
+		tween.Completed:Wait()
+		screenGui:Destroy()
+	else
+		statusLabel.Text = "Requirements not enough"
+		statusLabel.TextColor3 = Color3.fromRGB(255, 95, 95)
+		statusLabel.Visible = true
+
+		scanButton.Text = "Scan"
+		scanButton.BackgroundColor3 = Color3.fromRGB(90, 50, 220)
+
+		task.delay(3, function()
+			if statusLabel and statusLabel.Parent then
+				statusLabel.Visible = false
+			end
+		end)
+	end
+end)
